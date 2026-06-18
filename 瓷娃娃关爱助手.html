@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瓷娃娃关爱助手 · 爱不脆弱</title>
+<style>
+  :root{
+    --sky1:#ECE0F0; --sky2:#F8E3D2; --sky3:#E6DAF0;
+    --ink:#3E3360; --ink-soft:#8579A6; --line:#EADFEF;
+    --surface:#FFFFFF; --surface-soft:#FBF5F2;
+    --coral:#EF9E89; --coral-d:#E07E66;
+    --teal:#84C3BD; --teal-d:#5FAAA3;
+    --lav:#A795C9; --lav-d:#8A75B5;
+    --gold:#E8C079; --gold-d:#D6A64E;
+    --rose:#E59BAA;
+    --radius:26px;
+    --shadow:0 2px 4px rgba(62,51,96,.04),0 16px 44px rgba(123,98,168,.13);
+    --font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font);color:var(--ink);line-height:1.75;font-size:18px;
+    -webkit-font-smoothing:antialiased;padding-bottom:98px;
+    background:linear-gradient(165deg,var(--sky1) 0%,var(--sky3) 42%,var(--sky2) 100%);
+    background-attachment:fixed;
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+
+  .fsbar{display:flex;align-items:center;justify-content:center;gap:9px;padding:14px 0 2px;color:var(--ink-soft);font-size:14px;}
+  .fsbar button{border:1.5px solid #E3D6EC;background:rgba(255,255,255,.7);color:var(--lav-d);border-radius:999px;cursor:pointer;font-family:var(--font);min-width:42px;height:38px;line-height:1;}
+  .fsbar button.cur{background:var(--lav);color:#fff;border-color:var(--lav);}
+
+  header{text-align:center;padding:2px 20px 8px;}
+  .hero{max-width:420px;margin:6px auto 0;}
+  .hero svg{width:100%;height:auto;display:block;}
+  .hero .fl{animation:floaty 6s ease-in-out infinite;will-change:transform;}
+  .hero .fb{animation-delay:-.4s;}
+  .hero .fc{animation-delay:-2.3s;animation-duration:6.8s;}
+  .hero .fd{animation-delay:-3.4s;animation-duration:5.6s;}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+  header h1{font-size:26px;margin:14px 0 0;letter-spacing:3px;font-weight:700;}
+  header .slogan{margin-top:7px;color:var(--lav-d);font-size:15px;letter-spacing:2px;}
+  header .sub{margin-top:4px;color:var(--ink-soft);font-size:13.5px;}
+
+  main{max-width:700px;margin:0 auto;padding:4px 16px 24px;}
+  section{display:none;animation:fade .4s ease;}
+  section.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .loc{display:flex;align-items:center;gap:10px;margin:10px 4px 2px;font-size:15px;color:var(--ink-soft);}
+  .home-link{border:1.5px solid #E3D6EC;background:rgba(255,255,255,.75);color:var(--lav-d);border-radius:999px;cursor:pointer;font-family:var(--font);font-size:15px;font-weight:600;padding:9px 17px;display:inline-flex;align-items:center;gap:5px;}
+  .loc .cur-name{font-weight:700;color:var(--ink);letter-spacing:1px;}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:16px 0;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+  .card h2{font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:9px;letter-spacing:.5px;}
+  .card h3{font-size:16px;margin:18px 0 8px;color:var(--lav-d);}
+  .eyebrow{font-size:12.5px;letter-spacing:4px;color:var(--ink-soft);margin-bottom:12px;}
+  p{margin:8px 0;}
+  .muted{color:var(--ink-soft);font-size:15.5px;}
+  ul{margin:8px 0;padding-left:22px;}
+  li{margin:6px 0;}
+  a{color:var(--lav-d);}
+  .bar-coral{border-top:5px solid var(--coral);}
+  .bar-teal{border-top:5px solid var(--teal);}
+  .bar-lav{border-top:5px solid var(--lav);}
+  .bar-gold{border-top:5px solid var(--gold);}
+  .bar-rose{border-top:5px solid var(--rose);}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;border:none;cursor:pointer;background:var(--lav);color:#fff;font-family:var(--font);font-size:16.5px;font-weight:600;padding:14px 24px;border-radius:999px;min-height:50px;box-shadow:0 8px 20px rgba(123,98,168,.28);transition:transform .15s,box-shadow .2s;letter-spacing:.5px;}
+  .btn:hover{transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn.ghost{background:rgba(255,255,255,.85);color:var(--lav-d);border:1.5px solid #E6D9EE;box-shadow:none;}
+  .btn.coral{background:var(--coral);box-shadow:0 8px 20px rgba(224,126,102,.3);}
+  .btn.teal{background:var(--teal);box-shadow:0 8px 20px rgba(95,170,163,.3);}
+  .btn.gold{background:var(--gold-d);box-shadow:0 8px 20px rgba(214,166,78,.3);}
+  .btn.rose{background:var(--rose);box-shadow:0 8px 20px rgba(229,155,170,.3);}
+  .btn.block{width:100%;}
+  .btn-row{display:flex;gap:11px;flex-wrap:wrap;margin-top:18px;justify-content:center;}
+  .btn:focus-visible,.tab:focus-visible,input:focus-visible,textarea:focus-visible,.home-link:focus-visible,.fsbar button:focus-visible,.chip:focus-visible{outline:3px solid var(--lav);outline-offset:2px;}
+
+  .quote-card{background:linear-gradient(135deg,#fff 0%,#FBE9E2 60%,#F3E7F2 100%);border:1px solid #F2E2E6;text-align:center;padding:32px 24px;}
+  .quote-card .q{font-size:22px;font-weight:600;line-height:1.65;min-height:66px;}
+  .quote-card .by{margin-top:14px;color:var(--coral-d);font-size:14px;letter-spacing:2px;}
+
+  /* 呼吸——几何体 */
+  .breath-wrap{text-align:center;padding:10px 0 4px;}
+  .breath-stage{height:200px;display:flex;align-items:center;justify-content:center;}
+  .breath-shape{width:120px;height:120px;border-radius:22px;
+    background:conic-gradient(from 45deg,var(--coral),var(--gold) 25%,var(--teal) 50%,var(--lav) 75%,var(--coral));
+    box-shadow:0 16px 40px rgba(123,98,168,.28);
+    animation:spin 16s linear infinite;
+    transition:transform 4s ease-in-out;transform:rotate(45deg) scale(1);}
+  .breath-shape.in,.breath-shape.hold{transform:rotate(45deg) scale(1.5);}
+  .breath-shape.out{transform:rotate(45deg) scale(1);}
+  @keyframes spin{from{filter:hue-rotate(0deg);}to{filter:hue-rotate(20deg);}}
+  .breath-text{font-size:17px;color:var(--lav-d);font-weight:600;margin-top:6px;min-height:26px;}
+
+  .mood-row{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:12px 0;}
+  .mood{font-size:30px;background:var(--surface-soft);border:2px solid var(--line);border-radius:18px;width:62px;height:62px;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;transition:.15s;}
+  .mood:hover{transform:translateY(-2px);}
+  .mood.sel{border-color:var(--coral);background:#FBE9E2;}
+  textarea,input[type=text]{width:100%;font-family:var(--font);font-size:16px;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface-soft);resize:vertical;}
+  .log-item{background:var(--surface-soft);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;font-size:15px;}
+  .log-item .date{color:var(--ink-soft);font-size:13px;}
+
+  .check{display:flex;align-items:flex-start;gap:10px;background:var(--surface-soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;font-size:16px;}
+  .check .dot{color:var(--teal-d);flex:0 0 auto;font-weight:700;}
+
+  .res{display:block;text-decoration:none;color:inherit;background:var(--surface-soft);border:1px solid var(--line);border-radius:18px;padding:15px 17px;margin:10px 0;transition:.15s;}
+  .res:hover{transform:translateY(-1px);box-shadow:var(--shadow);}
+  .res .name{font-weight:600;font-size:16.5px;display:flex;align-items:center;gap:5px;}
+  .res .meta{color:var(--ink-soft);font-size:14px;margin-top:3px;}
+  .tag{display:inline-block;font-size:12.5px;padding:3px 11px;border-radius:999px;margin:3px 5px 3px 0;background:#E9F2F1;color:var(--teal-d);}
+
+  .chips{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0;}
+  .chip{border:1.5px solid var(--line);background:rgba(255,255,255,.8);color:var(--ink-soft);border-radius:999px;padding:9px 16px;font-size:15px;cursor:pointer;font-family:var(--font);}
+  .chip.on{background:var(--teal);color:#fff;border-color:var(--teal);}
+  #mapBox{height:360px;border-radius:18px;border:1px solid var(--line);margin:8px 0;background:var(--surface-soft);display:flex;align-items:center;justify-content:center;color:var(--ink-soft);font-size:15px;text-align:center;padding:16px;}
+  #mapStatus{font-size:14.5px;color:var(--ink-soft);min-height:22px;margin:6px 2px;}
+  .leaflet-popup-content{font-family:var(--font);font-size:14px;line-height:1.5;}
+
+  .bubbles{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:9px;margin:14px 0;}
+  .bub{aspect-ratio:1;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 34% 30%,#fff,#D9CBEC 72%,#B7A3DA);box-shadow:0 4px 10px rgba(123,98,168,.22);transition:transform .12s;}
+  .bub:active{transform:scale(.9);}
+  .bub.popped{background:#EDE6F2;box-shadow:none;transform:scale(.78);opacity:.5;cursor:default;}
+  .fortune{background:linear-gradient(135deg,#fff,#F4ECDA);border:1px solid #EEE2C7;border-radius:18px;padding:24px;text-align:center;font-size:18px;font-weight:600;min-height:64px;display:flex;align-items:center;justify-content:center;line-height:1.6;}
+  .jar-items{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
+  .jar-chip{background:#FBE9E2;color:var(--coral-d);border-radius:999px;padding:7px 14px;font-size:14.5px;}
+
+  .id-card{background:linear-gradient(135deg,var(--lav) 0%,#7B68A8 100%);color:#fff;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 14px 36px rgba(123,98,168,.32);}
+  .id-card .badge{font-size:12.5px;letter-spacing:2px;opacity:.9;}
+  .id-card .alert{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:12px 14px;margin:11px 0;font-size:15px;line-height:1.6;}
+  .id-card .field{display:flex;gap:8px;font-size:15px;margin:5px 0;}
+  .id-card .field .k{opacity:.82;flex:0 0 90px;}
+  .id-card .field .v{font-weight:600;word-break:break-all;}
+  .form-grid label{display:block;font-size:14px;color:var(--ink-soft);margin:13px 0 4px;}
+
+  nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(255,253,255,.86);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-between;padding:9px 6px calc(9px + env(safe-area-inset-bottom));overflow-x:auto;}
+  .tab{background:none;border:none;cursor:pointer;font-family:var(--font);color:var(--ink-soft);font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 6px;border-radius:16px;flex:1 0 auto;min-width:54px;transition:.15s;}
+  .tab .ic{font-size:22px;line-height:1;}
+  .tab.active{color:var(--lav-d);background:rgba(167,149,201,.14);}
+
+  .note{font-size:14px;color:#7A6A52;background:#FBF1DC;border:1px solid #F0E3C4;border-radius:16px;padding:12px 14px;margin:12px 0;line-height:1.65;}
+  .footer{text-align:center;color:var(--ink-soft);font-size:12.5px;padding:18px 10px 4px;}
+
+  @media print{
+    nav,.fsbar,.footer,.loc,.form-grid,.hero,#card .bar-teal{display:none !important;}
+    body{padding:0;background:#fff;}
+    header{padding:10px 0;}
+    section{display:none !important;}
+    section#card{display:block !important;}
+    #scaleWrap{zoom:1 !important;}
+    .id-card{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+
+<div id="scaleWrap">
+<header>
+  <div class="fsbar" role="group" aria-label="字号调节">
+    <span>字号</span>
+    <button onclick="setFont(0.9,this)">A−</button>
+    <button class="cur" onclick="setFont(1,this)">A</button>
+    <button onclick="setFont(1.18,this)">A+</button>
+    <button onclick="setFont(1.35,this)">A++</button>
+  </div>
+  <div class="hero" onclick="goHome()" aria-hidden="true">
+    <svg viewBox="0 0 360 168" xmlns="http://www.w3.org/2000/svg">
+      <!-- 阴影 -->
+      <ellipse cx="180" cy="122" rx="34" ry="8" fill="#3E3360" opacity="0.08"/>
+      <ellipse cx="110" cy="138" rx="28" ry="7" fill="#3E3360" opacity="0.07"/>
+      <ellipse cx="255" cy="142" rx="26" ry="7" fill="#3E3360" opacity="0.07"/>
+      <!-- 中央主塔：金色菱形 + 珊瑚方块 -->
+      <g class="fl fb">
+      <polygon points="180,8 193,21 180,34 167,21" fill="#E8C079"/>
+      <polygon points="180,8 193,21 180,21" fill="#F2D79B"/>
+      <polygon points="180,40 214,57 180,74 146,57" fill="#F6B6A4"/>
+      <polygon points="146,57 180,74 180,104 146,87" fill="#E07E66"/>
+      <polygon points="214,57 180,74 180,104 214,87" fill="#EF9E89"/>
+      </g>
+      <!-- 青色方块（左） -->
+      <g class="fl fc">
+      <polygon points="110,70 138,84 110,98 82,84" fill="#A6D6D1"/>
+      <polygon points="82,84 110,98 110,124 82,110" fill="#5FAAA3"/>
+      <polygon points="138,84 110,98 110,124 138,110" fill="#84C3BD"/>
+      </g>
+      <!-- 薰衣草方块（右） -->
+      <g class="fl fd">
+      <polygon points="255,78 281,91 255,104 229,91" fill="#C2B4DC"/>
+      <polygon points="229,91 255,104 255,128 229,115" fill="#8A75B5"/>
+      <polygon points="281,91 255,104 255,128 281,115" fill="#A795C9"/>
+      </g>
+    </svg>
+  </div>
+  <h1 onclick="goHome()">瓷娃娃关爱助手</h1>
+  <div class="slogan">还好，我们的爱不脆弱</div>
+  <div class="sub">为成骨不全症（脆骨病）病友与家人而做</div>
+</header>
+
+<main>
+  <!-- 陪伴 -->
+  <section id="home" class="active">
+    <div class="loc"><span class="cur-name">陪伴</span></div>
+    <div class="card quote-card">
+      <div class="eyebrow">今日一句</div>
+      <div class="q" id="quote">你的价值，从不由骨骼的强弱来衡量。</div>
+      <div class="by">愿今天对你温柔</div>
+      <div class="btn-row"><button class="btn coral" onclick="nextQuote()">换一句 ♥</button></div>
+    </div>
+    <div class="card bar-teal">
+      <h2>🫧 一分钟呼吸放松</h2>
+      <p class="muted">疼痛、紧张或害怕时，跟着几何体一起慢慢呼吸。吸气 4 秒 · 屏息 4 秒 · 呼气 6 秒。</p>
+      <div class="breath-wrap">
+        <div class="breath-stage"><div class="breath-shape out" id="breathShape"></div></div>
+        <div class="breath-text" id="breathText">准备好了吗</div>
+        <div class="btn-row"><button class="btn ghost" id="breathBtn" onclick="toggleBreath()">开始</button></div>
+      </div>
+    </div>
+    <div class="card bar-coral">
+      <h2>📔 今天的心情</h2>
+      <p class="muted">记录不需要理由。给此刻的自己留一句话。</p>
+      <div class="mood-row" id="moodRow">
+        <button class="mood" data-m="😊">😊</button><button class="mood" data-m="😌">😌</button>
+        <button class="mood" data-m="😐">😐</button><button class="mood" data-m="😢">😢</button>
+        <button class="mood" data-m="😣">😣</button><button class="mood" data-m="😴">😴</button>
+      </div>
+      <textarea id="moodText" rows="2" placeholder="想说点什么……（只存在你自己的设备上）"></textarea>
+      <div class="btn-row" style="justify-content:flex-start;"><button class="btn coral" onclick="saveMood()">记下来</button></div>
+      <div id="moodLog"></div>
+    </div>
+    <div class="card bar-gold">
+      <h2>💬 想找人说说话</h2>
+      <p class="muted">向人求助不是软弱，是聪明地爱自己。</p>
+      <a class="res" href="tel:4000408772">
+        <div class="name">瓷娃娃罕见病关爱中心 · 病友支持</div>
+        <div class="meta">电话 4000408772 ｜ 微信公众号：chinadollscn</div>
+      </a>
+      <div class="note">如果你正被强烈的情绪压得喘不过气、或有伤害自己的念头，请立刻联系身边信任的人，或拨打当地医院心理科 / 全国心理援助热线 12356 寻求专业帮助。你值得被认真对待。</div>
+    </div>
+  </section>
+
+  <!-- 附近 -->
+  <section id="map">
+    <div class="loc"><button class="home-link" onclick="goHome()">🏠 首页</button><span class="cur-name">附近 · 无障碍设施</span></div>
+    <div class="card bar-teal">
+      <h2>🗺️ 找我附近的无障碍设施</h2>
+      <p class="muted">点下面的按钮，让浏览器获取你的位置，就能在地图上找到周围带无障碍标记的厕所、医院、药店、餐饮和车站。<strong>地图需要联网使用。</strong></p>
+      <div class="btn-row" style="justify-content:flex-start;"><button class="btn teal" onclick="findNearby()">📍 查找我附近的无障碍设施</button></div>
+      <div class="chips" id="mapChips" style="display:none;">
+        <button class="chip on" data-c="全部" onclick="filterPois(this)">全部</button>
+        <button class="chip" data-c="厕所" onclick="filterPois(this)">🚻 厕所</button>
+        <button class="chip" data-c="医疗" onclick="filterPois(this)">🏥 医疗</button>
+        <button class="chip" data-c="药店" onclick="filterPois(this)">💊 药店</button>
+        <button class="chip" data-c="餐饮" onclick="filterPois(this)">🍽️ 餐饮</button>
+        <button class="chip" data-c="交通" onclick="filterPois(this)">🚉 交通</button>
+      </div>
+      <div id="mapStatus"></div>
+      <div id="mapBox">点击上方按钮开始查找 📍</div>
+      <h3>找不到？换个方式搜</h3>
+      <p class="muted">数据来自公共地图，偏远地区标记可能较少。也可以直接在常用地图里搜：</p>
+      <div class="btn-row" style="justify-content:flex-start;">
+        <a class="btn ghost" href="https://www.amap.com/search?query=无障碍卫生间" target="_blank" rel="noopener">高德搜「无障碍卫生间」</a>
+        <a class="btn ghost" href="https://map.baidu.com/search/无障碍卫生间" target="_blank" rel="noopener">百度搜「无障碍卫生间」</a>
+      </div>
+      <div class="note">到了陌生地方，先在地图里搜「无障碍卫生间 / 无障碍通道」，或直接打电话问目的地（商场、景区客服）是否有无障碍出入口和电梯，会省很多力气。</div>
+    </div>
+  </section>
+
+  <!-- 出行 -->
+  <section id="travel">
+    <div class="loc"><button class="home-link" onclick="goHome()">🏠 首页</button><span class="cur-name">出行 · 酒店与交通</span></div>
+    <div class="card bar-lav">
+      <h2>🏨 找无障碍酒店</h2>
+      <p class="muted">国内有正规无障碍客房的多为高端/五星酒店；经济型酒店常可在<strong>来电预约后</strong>安排门口坡道、低楼层无门槛房间。<strong>最稳妥的做法永远是：订房前先打电话确认。</strong></p>
+      <h3>① 用对平台筛选</h3>
+      <ul>
+        <li><strong>携程</strong>：搜索时关注「无障碍旅游」服务标签，平台有配备轮椅等无障碍服务产品。</li>
+        <li><strong>爱彼迎（Airbnb）</strong>：预订筛选里可勾选「无障碍设施」，再向房东确认细节。</li>
+        <li><strong>同程旅行</strong>：为听障病友提供「55 服务」专属通道。</li>
+      </ul>
+      <h3>② 致电酒店时，照着问</h3>
+      <div id="hotelCheck"></div>
+      <h3>③ 可作为起点的酒店类型</h3>
+      <p class="muted">以下方向更可能具备无障碍条件，<strong>仍须逐家致电核实当日房型</strong>：</p>
+      <ul>
+        <li>大型国际连锁五星酒店通常设有专门无障碍客房，带扶手、无门槛淋浴、SOS 呼叫。</li>
+        <li>参与过冬奥/无障碍改造的酒店（如北京国际饭店），配有盲文电梯、紧急呼叫按钮等。</li>
+        <li>经济型连锁（如华住系汉庭、全季）可来电要求门口坡道、低楼层、无门槛大房间。</li>
+      </ul>
+      <div class="note">把「我使用轮椅 / 行动不便，骨骼易骨折」明确告诉前台，请对方记录并交接给入住当天的同事，到店会顺畅很多。</div>
+    </div>
+    <div class="card bar-teal">
+      <h2>🚆 出行无障碍</h2>
+      <h3>飞机</h3>
+      <ul><li>需要机上轮椅（WCHC）请<strong>提前申请</strong>：国航客服 95583，其他航司拨打对应客服；一般需提交申请书与诊断证明，起飞前 120 分钟到柜台办理。</li></ul>
+      <h3>高铁 / 火车</h3>
+      <ul><li>12306 可预约「重点旅客」服务；建议提前联系出发站客运室，安排无障碍进站、轮椅引导与上下车协助。</li></ul>
+      <h3>随身准备</h3>
+      <ul><li>常用支具/辅具、近期 X 光片或病历摘要、医生联系方式，以及「应急卡」页里可生成的随身信息卡。</li></ul>
+    </div>
+  </section>
+
+  <!-- 求助 -->
+  <section id="help">
+    <div class="loc"><button class="home-link" onclick="goHome()">🏠 首页</button><span class="cur-name">求助 · 组织与资源</span></div>
+    <div class="card bar-teal">
+      <h2>🤝 患者组织（找到同类）</h2>
+      <a class="res" href="http://chinadolls.org.cn/" target="_blank" rel="noopener">
+        <div class="name">瓷娃娃罕见病关爱中心 ↗</div>
+        <div class="meta">成骨不全症等罕见骨病的医疗、生活、教育、就业支持。<br>电话 4000408772 ｜ 邮箱 bttz@chinaicf.org<br>地址：北京市西城区太平街6号富力摩根中心D座612室</div>
+        <div style="margin-top:6px;"><span class="tag">钢铁侠计划</span><span class="tag">零花钱计划</span><span class="tag">自立生活</span><span class="tag">就业支持</span></div>
+      </a>
+      <a class="res" href="https://www.chinaicf.org/" target="_blank" rel="noopener">
+        <div class="name">病痛挑战基金会（ICF） ↗</div>
+        <div class="meta">由瓷娃娃中心发起，服务全部罕见病群体；提供心理支持热线、个案服务等。微信「罕熊」：rarebearhug</div>
+      </a>
+    </div>
+    <div class="card bar-rose">
+      <h2>💊 医疗援助 · 减轻负担</h2>
+      <a class="res" href="https://www.chinaicf.org/projectDetail?id=37" target="_blank" rel="noopener">
+        <div class="name">罕见病医疗援助工程 ↗</div>
+        <div class="meta">病痛挑战基金会联合中华社会救助基金会发起，覆盖国家罕见病目录全部病种，提供医疗资源转介、医保信息、最新药物进展与个案资金援助（凭票报销）。设全国项目及浙江/山西/山东/江苏等专项。</div>
+      </a>
+      <h3>申请通常需要</h3>
+      <ul>
+        <li>由国家卫健委认定的<strong>全国罕见病诊疗协作网医院</strong>出具的明确诊断证明；</li>
+        <li>按医嘱进行本病种治疗、并产生相应医疗费用的发票与材料。</li>
+      </ul>
+    </div>
+    <div class="card bar-lav">
+      <h2>🏥 就医方向</h2>
+      <p class="muted">成骨不全症无法根治，但可通过<strong>多学科综合治疗</strong>明显改善：双磷酸盐类药物、康复与物理训练、辅具/支具、必要时髓内钉矫形手术、水疗等。<strong>早发现、早干预最关键。</strong></p>
+      <ul>
+        <li>较早开展成骨不全症诊治的医院包括：北京协和医院、天津医院、山东省立医院（山东第一医科大学附属省立医院）等。</li>
+        <li>就近就医时，可在「全国罕见病诊疗协作网」医院名单中寻找当地协作网医院。</li>
+      </ul>
+      <div class="note">本应用提供的是信息与陪伴，<strong>不能替代医生诊断与治疗</strong>。任何用药、手术与康复方案，请遵从专科医生意见。</div>
+    </div>
+    <div class="card bar-gold">
+      <h2>🏠 居家安心（少摔一次，少痛一次）</h2>
+      <ul>
+        <li>地面保持干燥防滑，浴室、厨房铺防滑垫；</li>
+        <li>收好电线、地毯翘边等易绊倒的东西，过道留出轮椅 / 助行器通道；</li>
+        <li>常用物品放在伸手可及的高度，不用踮脚或弯腰去够；</li>
+        <li>卫生间、床边、走廊安装扶手；夜里留一盏小夜灯；</li>
+        <li>起身、转身放慢动作，需要时使用助行器与护具。</li>
+      </ul>
+      <p class="muted">需要个性化的居家改造建议，可咨询康复科或作业治疗师。</p>
+    </div>
+    <div class="card bar-coral">
+      <h2>📑 政策 · 权益</h2>
+      <ul>
+        <li><strong>残疾人证</strong>：到户籍地残联申请，可对接康复、补贴、无障碍改造等福利。</li>
+        <li><strong>罕见病目录</strong>：成骨不全症已纳入国家罕见病目录，部分省市有专项保障/用药政策，可向当地医保局咨询。</li>
+        <li><strong>平等入学/就业</strong>：若遇到以「不安全」为由被拒，可联系瓷娃娃中心寻求政策与法律支持。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 放松 -->
+  <section id="relax">
+    <div class="loc"><button class="home-link" onclick="goHome()">🏠 首页</button><span class="cur-name">放松一下 · 生活不止看病</span></div>
+    <div class="card bar-lav">
+      <h2>🎐 今日小幸运</h2>
+      <p class="muted">点一下，抽一张属于今天的小提示。</p>
+      <div class="fortune" id="fortune">点击「抽一张」试试 ✨</div>
+      <div class="btn-row"><button class="btn" onclick="drawFortune()" style="background:var(--lav);">抽一张 🎴</button></div>
+    </div>
+    <div class="card bar-teal">
+      <h2>🫧 解压泡泡</h2>
+      <p class="muted">一个一个戳破它，专心听那一声「啵」。戳完可以再来一板。</p>
+      <div class="bubbles" id="bubbles"></div>
+      <div class="btn-row" style="justify-content:flex-start;"><button class="btn ghost" onclick="makeBubbles()">再来一板 🔄</button></div>
+    </div>
+    <div class="card bar-coral">
+      <h2>🫙 小确幸瓶</h2>
+      <p class="muted">把今天让你嘴角上扬的小事丢进瓶子里。攒得越多，越能看见生活的好。</p>
+      <input type="text" id="jarInput" placeholder="例如：今天的阳光很好 / 喝到了想喝的奶茶">
+      <div class="btn-row" style="justify-content:flex-start;"><button class="btn coral" onclick="addJar()">放进瓶子 ♥</button></div>
+      <div class="muted" id="jarCount"></div>
+      <div class="jar-items" id="jarItems"></div>
+    </div>
+  </section>
+
+  <!-- 应急卡 -->
+  <section id="card">
+    <div class="loc"><button class="home-link" onclick="goHome()">🏠 首页</button><span class="cur-name">应急信息卡</span></div>
+    <div class="card bar-coral">
+      <h2>🆘 我的应急信息卡</h2>
+      <p class="muted">骨折或意外时，第一时间让救助者知道你的特殊情况，能避免二次伤害。填好后可保存、截图或打印随身携带。<strong>信息只保存在你自己的设备上。</strong></p>
+      <div class="id-card" id="idCardPreview">
+        <div class="badge">紧急医疗信息 · MEDICAL ALERT</div>
+        <div class="alert" id="cardAlert">我患有成骨不全症（脆骨病），骨骼极易骨折。请勿用力拉拽、搬抬我的四肢，移动我时务必轻柔、整体托扶，并尽快联系下方紧急联系人。</div>
+        <div class="field"><span class="k">姓名</span><span class="v" id="cName">—</span></div>
+        <div class="field"><span class="k">紧急联系人</span><span class="v" id="cContact">—</span></div>
+        <div class="field"><span class="k">血型</span><span class="v" id="cBlood">—</span></div>
+        <div class="field"><span class="k">过敏史</span><span class="v" id="cAllergy">—</span></div>
+        <div class="field"><span class="k">常用药</span><span class="v" id="cMeds">—</span></div>
+        <div class="field"><span class="k">就诊医院</span><span class="v" id="cHospital">—</span></div>
+      </div>
+      <div class="form-grid">
+        <label>姓名</label><input type="text" id="fName" placeholder="如：李小瓷">
+        <label>紧急联系人 + 电话</label><input type="text" id="fContact" placeholder="如：妈妈 138-xxxx-xxxx">
+        <label>血型</label><input type="text" id="fBlood" placeholder="如：A 型 Rh+">
+        <label>过敏史</label><input type="text" id="fAllergy" placeholder="如：青霉素过敏 / 无">
+        <label>正在服用的药物</label><input type="text" id="fMeds" placeholder="如：双磷酸盐类，按医嘱">
+        <label>主治医院 / 医生</label><input type="text" id="fHospital" placeholder="如：XX医院 骨科 X医生">
+        <label>给救助者的提示（可自定义）</label>
+        <textarea id="fAlert" rows="3">我患有成骨不全症（脆骨病），骨骼极易骨折。请勿用力拉拽、搬抬我的四肢，移动我时务必轻柔、整体托扶，并尽快联系下方紧急联系人。</textarea>
+        <div class="btn-row" style="justify-content:flex-start;">
+          <button class="btn coral" onclick="saveCard(event)">保存信息</button>
+          <button class="btn ghost" onclick="window.print()">打印 / 存为PDF</button>
+        </div>
+      </div>
+    </div>
+    <div class="card bar-teal">
+      <h2>🧊 万一骨折了，先这样</h2>
+      <ul>
+        <li>先深呼吸，尽量让自己冷静下来；</li>
+        <li>不要勉强移动或拉直受伤部位，就地用软物垫稳、减少晃动；</li>
+        <li>尽快联系主治医生，或拨打 <strong>120</strong>；情况允许时出示应急卡与病历；</li>
+        <li>记下受伤时间与经过，方便就医说明。</li>
+      </ul>
+      <div class="note">以上为一般性提示，具体处置请听从专业急救人员与医生的指导。</div>
+    </div>
+  </section>
+
+  <div class="footer">本应用为公益性信息工具，内容根据公开资料整理，可能随时间变化，请以各机构官方信息为准。<br>愿你被这个世界温柔以待。♥</div>
+</main>
+</div>
+
+<nav>
+  <button class="tab active" data-target="home"><span class="ic">🤍</span>陪伴</button>
+  <button class="tab" data-target="map"><span class="ic">🗺️</span>附近</button>
+  <button class="tab" data-target="travel"><span class="ic">✈️</span>出行</button>
+  <button class="tab" data-target="help"><span class="ic">🤝</span>求助</button>
+  <button class="tab" data-target="relax"><span class="ic">🎈</span>放松</button>
+  <button class="tab" data-target="card"><span class="ic">🆘</span>应急卡</button>
+</nav>
+
+<script>
+  const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+
+  function setFont(scale,btn){
+    document.getElementById('scaleWrap').style.zoom=scale;
+    document.querySelectorAll('.fsbar button').forEach(b=>b.classList.remove('cur'));
+    if(btn) btn.classList.add('cur');
+    store.set('cd_font',scale);
+  }
+  (function(){const f=store.get('cd_font');if(f){const s=parseFloat(f);document.getElementById('scaleWrap').style.zoom=s;
+    const map={'0.9':0,'1':1,'1.18':2,'1.35':3};const i=map[String(s)];const bs=document.querySelectorAll('.fsbar button');
+    if(i!==undefined){bs.forEach(b=>b.classList.remove('cur'));bs[i].classList.add('cur');}}})();
+
+  function switchTo(id){
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.target===id));
+    document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id));
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(id==='map'&&window._lmap){setTimeout(()=>window._lmap.invalidateSize(),200);}
+  }
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>switchTo(t.dataset.target)));
+  function goHome(){switchTo('home');}
+
+  const quotes=["你的价值，从不由骨骼的强弱来衡量。","慢一点，没关系。你已经很勇敢了。","脆弱的是骨头，不是你的人生。","今天能照顾好自己，就是了不起的事。","你不是需要被可怜的人，你是认真生活的人。","疼痛会过去，你撑过的每一次都算数。","向人求助不是软弱，是聪明地爱自己。","你值得被温柔对待——也包括被你自己温柔对待。","和病友在一起，你从来不是一个人。","把今天好好过完，就已经很棒了。","你可以害怕，也可以照样往前走。","生活的重心，不必只有看病这一件事。"];
+  let qi=Math.floor(Math.random()*quotes.length);
+  document.getElementById('quote').textContent=quotes[qi];
+  function nextQuote(){qi=(qi+1)%quotes.length;document.getElementById('quote').textContent=quotes[qi];}
+
+  let breathing=false,bt=null;const shape=document.getElementById('breathShape'),btxt=document.getElementById('breathText'),bbtn=document.getElementById('breathBtn');
+  function bc(){if(!breathing)return;shape.className='breath-shape in';btxt.textContent='吸气…';
+    bt=setTimeout(()=>{if(!breathing)return;shape.className='breath-shape hold';btxt.textContent='屏住…';
+      bt=setTimeout(()=>{if(!breathing)return;shape.className='breath-shape out';btxt.textContent='呼气…';
+        bt=setTimeout(()=>{if(breathing)bc();},6000);},4000);},4000);}
+  function toggleBreath(){breathing=!breathing;if(breathing){bbtn.textContent='停止';bc();}else{bbtn.textContent='开始';clearTimeout(bt);shape.className='breath-shape out';btxt.textContent='做得很好';}}
+
+  let curMood='';
+  document.querySelectorAll('.mood').forEach(m=>m.addEventListener('click',()=>{document.querySelectorAll('.mood').forEach(x=>x.classList.remove('sel'));m.classList.add('sel');curMood=m.dataset.m;}));
+  function loadMoods(){try{return JSON.parse(store.get('cd_moods')||'[]');}catch(e){return[];}}
+  function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function renderMoods(){const logs=loadMoods().slice(-5).reverse();document.getElementById('moodLog').innerHTML=logs.map(l=>`<div class="log-item"><div class="date">${l.date} ${l.mood||''}</div>${l.text?escapeHtml(l.text):'<span class="date">（只记录了心情）</span>'}</div>`).join('');}
+  function saveMood(){const text=document.getElementById('moodText').value.trim();if(!curMood&&!text)return;const logs=loadMoods();const d=new Date();logs.push({date:`${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,mood:curMood,text});store.set('cd_moods',JSON.stringify(logs));document.getElementById('moodText').value='';document.querySelectorAll('.mood').forEach(x=>x.classList.remove('sel'));curMood='';renderMoods();}
+  renderMoods();
+
+  const hotelQs=["大门或大堂入口有没有无障碍坡道？有几级台阶？","有没有无障碍客房 / 残疾人专用客房？","客房门宽够轮椅通过吗（约 80cm 以上）？房内有没有门槛？","卫生间是无障碍的吗？有扶手、坐便、无门槛淋浴吗？床有多高？","电梯能到我住的楼层吗？电梯门够宽吗？","能安排低楼层、离电梯近、面积大一点的房间吗？","停车场有无障碍车位吗？"];
+  document.getElementById('hotelCheck').innerHTML=hotelQs.map(q=>`<div class="check"><span class="dot">？</span><span>${q}</span></div>`).join('');
+
+  let leafletLoaded=false,poiLayer=null,allPois=[],curFilter='全部';
+  function loadLeaflet(cb){
+    if(leafletLoaded){cb();return;}
+    const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+    const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.onload=()=>{leafletLoaded=true;cb();};
+    s.onerror=()=>setStatus('地图组件加载失败，请检查网络后重试，或使用下方的高德/百度搜索。');
+    document.head.appendChild(s);
+  }
+  function setStatus(t){document.getElementById('mapStatus').textContent=t;}
+  function findNearby(){
+    if(!navigator.geolocation){setStatus('当前浏览器不支持定位，请使用下方的高德/百度搜索。');return;}
+    setStatus('正在获取你的位置…（请在弹窗里允许定位）');
+    navigator.geolocation.getCurrentPosition(
+      pos=>{const{latitude,longitude}=pos.coords;loadLeaflet(()=>initMap(latitude,longitude));},
+      err=>{setStatus('没能获取到位置（可能未授权或信号弱）。可以用下方的高德/百度直接搜索无障碍设施。');},
+      {enableHighAccuracy:true,timeout:10000,maximumAge:60000}
+    );
+  }
+  function emojiIcon(emoji,color){return L.divIcon({className:'',html:`<div style="background:${color};width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.3);border:2px solid #fff;"><span style="transform:rotate(45deg);font-size:16px;">${emoji}</span></div>`,iconSize:[32,32],iconAnchor:[16,30],popupAnchor:[0,-28]});}
+  function categorize(t){t=t||{};const a=t.amenity,r=t.railway,h=t.healthcare;
+    if(a==='toilets')return['厕所','🚻','#5FAAA3'];
+    if(a==='hospital'||a==='clinic'||a==='doctors'||h)return['医疗','🏥','#E07E66'];
+    if(a==='pharmacy')return['药店','💊','#8A75B5'];
+    if(a==='restaurant'||a==='cafe'||a==='fast_food'||a==='food_court')return['餐饮','🍽️','#D6A64E'];
+    if(r==='station'||r==='subway_entrance'||a==='bus_station'||t.public_transport)return['交通','🚉','#7B68A8'];
+    return['其他','♿','#A795C9'];}
+  function initMap(lat,lon){
+    window._userLoc=[lat,lon];
+    const box=document.getElementById('mapBox');box.textContent='';box.style.display='block';
+    if(!window._lmap){
+      window._lmap=L.map('mapBox').setView([lat,lon],15);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(window._lmap);
+    }else{window._lmap.setView([lat,lon],15);window._lmap.invalidateSize();}
+    if(poiLayer)poiLayer.clearLayers();else poiLayer=L.layerGroup().addTo(window._lmap);
+    L.marker([lat,lon],{icon:emojiIcon('🙋','#3E3360')}).addTo(poiLayer).bindPopup('你在这里');
+    queryOverpass(lat,lon);
+  }
+  function queryOverpass(lat,lon){
+    setStatus('正在搜索附近的无障碍设施…');
+    const q=`[out:json][timeout:25];(nwr(around:1600,${lat},${lon})["wheelchair"~"yes|limited"]["name"];);out center 80;`;
+    const urls=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+    let i=0;
+    const tryFetch=()=>fetch(urls[i],{method:'POST',body:q})
+      .then(r=>r.json())
+      .then(data=>{
+        allPois=(data.elements||[]).map(el=>{const la=el.lat||(el.center&&el.center.lat),lo=el.lon||(el.center&&el.center.lon);if(!la)return null;const[cat,emo,col]=categorize(el.tags);return{lat:la,lon:lo,name:(el.tags&&el.tags.name)||'无障碍设施',cat,emo,col,wc:(el.tags&&el.tags.wheelchair)};}).filter(Boolean);
+        document.getElementById('mapChips').style.display='flex';
+        curFilter='全部';document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.c==='全部'));
+        renderPois();
+      })
+      .catch(()=>{i++;if(i<urls.length)tryFetch();else setStatus('搜索服务暂时连不上，请稍后重试，或使用下方的高德/百度搜索。');});
+    tryFetch();
+  }
+  function renderPois(){
+    const list=curFilter==='全部'?allPois:allPois.filter(p=>p.cat===curFilter);
+    poiLayer.clearLayers();
+    const u=window._userLoc||[window._lmap.getCenter().lat,window._lmap.getCenter().lng];
+    L.marker(u,{icon:emojiIcon('🙋','#3E3360')}).addTo(poiLayer).bindPopup('你在这里');
+    const bounds=[u];
+    list.forEach(p=>{
+      const wcTxt=p.wc==='limited'?'部分无障碍':'无障碍';
+      const nav=`https://www.amap.com/search?query=${encodeURIComponent(p.name)}`;
+      L.marker([p.lat,p.lon],{icon:emojiIcon(p.emo,p.col)}).addTo(poiLayer)
+        .bindPopup(`<b>${escapeHtml(p.name)}</b><br>${p.cat} · ${wcTxt}<br><a href="${nav}" target="_blank" rel="noopener">在高德里查看 ↗</a>`);
+      bounds.push([p.lat,p.lon]);
+    });
+    if(bounds.length>1){try{window._lmap.fitBounds(bounds,{padding:[30,30],maxZoom:16});}catch(e){}}
+    setStatus(list.length?`找到 ${list.length} 处${curFilter==='全部'?'':('「'+curFilter+'」')}无障碍设施（数据来自 OpenStreetMap，仅供参考，建议出发前再次确认）`:'附近暂未找到此类标记，可换个分类，或用下方的高德/百度搜索。');
+  }
+  function filterPois(btn){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));btn.classList.add('on');curFilter=btn.dataset.c;renderPois();}
+
+  const fortunes=["今天会有一件小小的好事发生，留意它。","你值得一杯热乎乎的好喝的，去喝一杯吧。","宜：发会儿呆。忌：对自己太严格。","今天的你，光是好好存在就已经很棒。","有人在远处默默为你加油，真的。","适合做一件让自己开心的小事。","你最近辛苦了，允许自己偷个懒。","好运正在路上，慢慢来就好。","今天笑一笑，运气会变好哦。","宜：和喜欢的人说说话。","把窗帘拉开，让光进来一点。","你比自己以为的更有韧性。"];
+  function drawFortune(){document.getElementById('fortune').textContent=fortunes[Math.floor(Math.random()*fortunes.length)];}
+  function makeBubbles(){const wrap=document.getElementById('bubbles');wrap.innerHTML='';for(let i=0;i<40;i++){const b=document.createElement('button');b.className='bub';b.setAttribute('aria-label','泡泡');b.onclick=()=>{if(!b.classList.contains('popped'))b.classList.add('popped');};wrap.appendChild(b);}}
+  makeBubbles();
+  function loadJar(){try{return JSON.parse(store.get('cd_jar')||'[]');}catch(e){return[];}}
+  function renderJar(){const items=loadJar();document.getElementById('jarCount').textContent=items.length?`你已经收集了 ${items.length} 件小确幸 ♥`:'';document.getElementById('jarItems').innerHTML=items.slice().reverse().map(t=>`<span class="jar-chip">${escapeHtml(t)}</span>`).join('');}
+  function addJar(){const v=document.getElementById('jarInput').value.trim();if(!v)return;const items=loadJar();items.push(v);store.set('cd_jar',JSON.stringify(items));document.getElementById('jarInput').value='';renderJar();}
+  renderJar();
+
+  const fields=[['fName','cName','—'],['fContact','cContact','—'],['fBlood','cBlood','—'],['fAllergy','cAllergy','—'],['fMeds','cMeds','—'],['fHospital','cHospital','—']];
+  function loadCard(){let data={};try{data=JSON.parse(store.get('cd_card')||'{}');}catch(e){}fields.forEach(([f])=>{if(data[f]!==undefined)document.getElementById(f).value=data[f];});if(data.alert)document.getElementById('fAlert').value=data.alert;refreshCard();}
+  function refreshCard(){fields.forEach(([f,c,def])=>{const v=document.getElementById(f).value.trim();document.getElementById(c).textContent=v||def;});document.getElementById('cardAlert').textContent=document.getElementById('fAlert').value.trim()||'我患有成骨不全症（脆骨病），骨骼极易骨折，请轻柔搬动。';}
+  function saveCard(e){const data={};fields.forEach(([f])=>data[f]=document.getElementById(f).value);data.alert=document.getElementById('fAlert').value;store.set('cd_card',JSON.stringify(data));refreshCard();const b=e.target,t=b.textContent;b.textContent='已保存 ✓';setTimeout(()=>b.textContent=t,1500);}
+  ['fName','fContact','fBlood','fAllergy','fMeds','fHospital','fAlert'].forEach(id=>document.getElementById(id).addEventListener('input',refreshCard));
+  loadCard();
+</script>
+</body>
+</html>
